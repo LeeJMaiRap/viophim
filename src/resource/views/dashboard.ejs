@@ -1,0 +1,29 @@
+<section class="movie-section">
+    <h2 class="section-title">Phim Mới Cập Nhật</h2>
+
+    <!-- VÒNG LẶP ĐỂ HIỂN THỊ PHIM -->
+    <div class="movie-grid">
+        <% if (movies && movies.length > 0) { %>
+            <% movies.forEach(movie => { %>
+                <article class="movie-card">
+                    <!-- Link đến trang chi tiết động, sử dụng 'slug' của phim -->
+                    <a href="/phim/<%= movie.slug %>">
+                        <!-- Lấy poster từ database -->
+                        <img src="<%= movie.posterUrl %>" alt="<%= movie.title %>">
+                        <div class="movie-info">
+                            <!-- Lấy tên phim từ database -->
+                            <h3><%= movie.title %></h3>
+                            <p>VietSub + Thuyết Minh</p>
+                        </div>
+                    </a>
+                </article>
+            <% }) %>
+        <% } else { %>
+            <!-- Hiển thị thông báo nếu không có phim nào trong database -->
+            <p>Hiện chưa có bộ phim nào được thêm vào.</p>
+        <% } %>
+    </div>
+</section>
+
+<!-- Bạn có thể thêm các section khác (Phim Hot, Phim Chiếu Rạp...) -->
+<!-- và lặp lại vòng lặp tương tự với các dữ liệu khác nhau -->

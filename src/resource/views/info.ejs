@@ -1,0 +1,59 @@
+<!-- ==================== MAIN BODY - CHI TIẾT PHIM ==================== -->
+<div class="container">
+    <!-- Phần khung chứa thông tin chi tiết của phim -->
+    <div class="movie-detail-container">
+        <!-- Cột trái: Poster phim -->
+        <div class="movie-poster">
+            <!-- Lấy poster từ database -->
+            <img src="<%= movie.posterUrl %>" alt="Poster phim <%= movie.title %>">
+            <a href="#watch" class="watch-now-btn">XEM PHIM</a>
+        </div>
+
+        <!-- Cột phải: Thông tin chi tiết -->
+        <div class="movie-info-details">
+            <!-- Lấy tên phim từ database -->
+            <h1 class="movie-title"><%= movie.title %></h1>
+            
+            <h2>Nội dung phim</h2>
+
+            <!-- Các thông tin meta khác trong database -->
+            <!-- Mô tả phim -->
+            <p class="synopsis"><%= movie.description %></p> 
+            <ul class="meta-list">
+                <% if (movie.director) { %>
+                    <li><strong>Đạo diễn:</strong> <%= movie.director %></li>
+                <% } %>
+                <% if (movie.genres && movie.genres.length > 0) { %>
+                    <li><strong>Thể loại:</strong> <%= movie.genres.join(', ') %></li>
+                <% } %>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== Section: Khung Xem Phim ===== -->
+    <section id="watch" class="watch-section">
+        <h2 class="section-title">Xem Phim: <%= movie.title %></h2>
+
+        <div class="server-list">
+            <span>Server:</span>
+            <button class="server-btn active">VietSub</button>
+        </div>
+
+        <div class="video-player-wrapper">
+            <!-- Link video này sau này cũng nên lấy từ database -->
+            <iframe 
+                src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
+                title="YouTube video player" 
+                frameborder="0" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                allowfullscreen>
+            </iframe>
+        </div>
+
+        <!-- Danh sách tập phim. Sau này có thể dùng vòng lặp nếu phim có nhiều tập -->
+        <div class="episode-list">
+            <span>Chọn tập:</span>
+            <a href="#" class="episode-btn active">1</a>
+        </div>
+    </section>
+</div>
