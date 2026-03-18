@@ -6,6 +6,7 @@ const path = require('path');
 const mongose = require('mongoose');
 const movies = require('../models/movies');
 const connection = require('../models/connection');
+const e = require('express');
 
 const app = express();
 const port = 3000;
@@ -18,8 +19,8 @@ app.set('views', path.join(__dirname, '/resource/views'));
 app.set('layout','layouts/main'); // Base layouts
 app.use('/css', express.static(path.join(__dirname, '/resource/css')));
 app.use('/js', express.static(path.join(__dirname, '/resource/js')));
-app.use('/images', express.static(path.join(__dirname, '/resource/images')));
-
+app.use('/images', express.static(path.join(__dirname, '/public/images')));
+app.use(express.static(path.join(__dirname,'public')));
 //log
 app.use(morgan('combined'));
 
@@ -30,7 +31,7 @@ app.listen(port, () => {
 // --- ROUTES ---
 
 // Route cho trang chủ - Lấy tất cả phim từ DB
-app.get('/dashboard', (req, res) => {
+app.get('/', (req, res) => {
     movies.find().sort({ createdAt: -1 }) // .sort({ createdAt: -1 }) để lấy phim mới nhất lên đầu
         .then(movies => {
             res.render('dashboard', { 
@@ -83,4 +84,8 @@ app.get('/api/search', (req, res) => {
             console.log(err);
             res.status(500).json({ error: 'Lỗi server' });
         });
+});
+
+app.get('/testing',(req, res) =>{
+    res.render('testing');
 });

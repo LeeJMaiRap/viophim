@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
-    "start": "nodemon ./src/server.js ",
+    "start": "nodemon --inspect ./src/server.js ",
+    "watch": "sass --watch src/resource/scss:src/public/css --no-source-map",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "repository":{
+  "repository": {
     "type": "git",
-    "url":"git+https://github.com/khanhsp201/viophim.git"
+    "url": "git+https://github.com/khanhsp201/viophim.git"
   },
   "keywords": [
     "viophim",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "morgan": "^1.10.1",
-    "nodemon": "^3.1.10"
+    "nodemon": "^3.1.10",
+    "sass": "^1.89.2"
   }
 }

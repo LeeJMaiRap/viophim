@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trình Phát HLS Localhost</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .player-container {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            margin-bottom: 30px;
+        }
+        
+        #myPlayer {
+            width: 100%;
+            height: 500px;
+            background-color: #000;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-secondary {
+            background: #4ecdc4;
+        }
+        
+        .btn-secondary:hover {
+            background: #3dbbb2;
+        }
+        
+        .status {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            width: 100%;
+            text-align: center;
+            font-size: 1rem;
+        }
+        
+        .folder-info {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .folder-info h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+            border-bottom: 2px solid #ff6b6b;
+            padding-bottom: 8px;
+        }
+        
+        .info-list {
+            list-style: none;
+        }
+        
+        .info-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #475569;
+            display: flex;
+        }
+        
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .info-list strong {
+            flex: 0 0 200px;
+            color: #f8fafc;
+        }
+        
+        .local-video-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .video-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .video-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .video-thumb {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: linear-gradient(45deg, #1a2a6c, #b21f1f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .video-info {
+            padding: 15px;
+        }
+        
+        .video-title {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .video-path {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            #myPlayer {
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Trình Phát HLS Localhost</h1>
+            <p class="subtitle">Phát video HLS từ thư mục local của bạn</p>
+        </header>
+        
+        <div class="player-container">
+            <div id="myPlayer">
+                <div style="display: flex; justify-content: center; align-items: center; height: 100%; flex-direction: column; background: #000;">
+                    <div style="width: 80px; height: 80px; border: 5px solid #4ecdc4; border-radius: 50%; border-top-color: transparent; animation: spin 1s linear infinite;"></div>
+                    <div style="margin-top: 20px; font-size: 1.2rem;">Đang khởi tạo trình phát...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="playBtn">Phát</button>
+            <button class="btn" id="pauseBtn">Tạm dừng</button>
+            <button class="btn" id="muteBtn">Tắt tiếng</button>
+            <button class="btn btn-secondary" id="fullscreenBtn">Toàn màn hình</button>
+        </div>
+        
+        <div class="status" id="playerStatus">
+            Trình phát đang khởi tạo...
+        </div>
+        
+        <div class="folder-info">
+            <h3>Hướng dẫn sử dụng Localhost</h3>
+            <ul class="info-list">
+                <li>
+                    <strong>Cấu trúc thư mục:</strong>
+                    <span>Thư mục chứa file master.m3u8 và các file .ts</span>
+                </li>
+                <li>
+                    <strong>Ví dụ:</strong>
+                    <span>
+                        videos/<br>
+                        ├── master.m3u8<br>
+                        ├── segment1.ts<br>
+                        ├── segment2.ts<br>
+                        └── ...
+                    </span>
+                </li>
+                <li>
+                    <strong>Khởi chạy:</strong>
+                    <span>Mở file index.html trong trình duyệt</span>
+                </li>
+                <li>
+                    <strong>Yêu cầu:</strong>
+                    <span>Chạy trên localhost hoặc qua http server</span>
+                </li>
+            </ul>
+        </div>
+        
+        <h2 style="margin: 25px 0 15px; text-align: center; width: 100%;">Video Demo Local</h2>
+        <div class="local-video-list">
+            <div class="video-item" data-video="videos/master.m3u8">
+                <div class="video-thumb">Video Demo 1</div>
+                <div class="video-info">
+                    <div class="video-title">Video Demo HLS</div>
+                    <div class="video-path">videos/master.m3u8</div>
+                </div>
+            </div>
+            
+            <div class="video-item" data-video="videos/another.m3u8">
+                <div class="video-thumb">Video Demo 2</div>
+                <div class="video-info">
+                    <div class="video-title">Video Khác</div>
+                    <div class="video-path">videos/another.m3u8</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Trình phát video HLS trên Localhost | JW Player 8.38.2</p>
+        </footer>
+    </div>
+
+    <!-- Nhúng JW Player -->
+    <script src="https://ssl.p.jwpcdn.com/player/v/8.38.2/jwplayer.js"></script>
+    <script src="https://ssl.p.jwpcdn.com/player/v/8.38.2/provider.hlsjs.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Khởi tạo trình phát
+            const player = jwplayer('myPlayer').setup({
+                file: 'videos/master.m3u8', // Đường dẫn tương đối đến file master.m3u8
+                title: 'Video Local HLS',
+                width: '100%',
+                aspectratio: '16:9',
+                autostart: false,
+                mute: false,
+                primary: 'html5',
+                hlsjs: {
+                    debug: true,
+                    bandwidth: {
+                        initial: 1500000 // 1.5Mbps
+                    }
+                }
+            });
+            
+            // Cập nhật trạng thái
+            const statusEl = document.getElementById('playerStatus');
+            const muteBtn = document.getElementById('muteBtn');
+            
+            player.on('ready', function() {
+                statusEl.textContent = 'Trình phát đã sẵn sàng. Nhấn nút Phát để bắt đầu.';
+            });
+            
+            player.on('play', function() {
+                statusEl.textContent = 'Đang phát: ' + player.getPlaylistItem().title;
+            });
+            
+            player.on('pause', function() {
+                statusEl.textContent = 'Đã tạm dừng';
+            });
+            
+            player.on('error', function(error) {
+                statusEl.textContent = 'Lỗi: ' + (error.message || 'Không thể tải video');
+                console.error('Lỗi trình phát:', error);
+                
+                // Thông báo lỗi chi tiết hơn
+                if (error.message.includes('404')) {
+                    statusEl.innerHTML = 'Lỗi 404: Không tìm thấy file video.<br>Hãy chắc chắn rằng đường dẫn đúng và file tồn tại.';
+                } else if (error.message.includes('CORS')) {
+                    statusEl.innerHTML = 'Lỗi CORS: Truy cập bị chặn.<br>Bạn cần chạy qua HTTP server (ví dụ: Live Server, XAMPP).';
+                }
+            });
+            
+            player.on('buffer', function() {
+                statusEl.textContent = 'Đang tải video...';
+            });
+            
+            player.on('mute', function(event) {
+                muteBtn.textContent = event.mute ? 'Bật tiếng' : 'Tắt tiếng';
+            });
+            
+            // Xử lý các nút điều khiển
+            document.getElementById('playBtn').addEventListener('click', function() {
+                player.play();
+            });
+            
+            document.getElementById('pauseBtn').addEventListener('click', function() {
+                player.pause();
+            });
+            
+            muteBtn.addEventListener('click', function() {
+                player.setMute(!player.getMute());
+            });
+            
+            document.getElementById('fullscreenBtn').addEventListener('click', function() {
+                player.setFullscreen(true);
+            });
+            
+            // Xử lý khi chọn video từ danh sách
+            document.querySelectorAll('.video-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const videoUrl = this.dataset.video;
+                    
+                    statusEl.textContent = 'Đang tải: ' + videoUrl;
+                    
+                    player.load([{
+                        file: videoUrl,
+                        title: this.querySelector('.video-title').textContent
+                    }]);
+                    
+                    player.play();
+                });
+            });
+            
+            // Kiểm tra tính tương thích HLS
+            if (!jwplayer().support.mse()) {
+                statusEl.textContent = 'Trình duyệt không hỗ trợ Media Source Extensions (MSE). Vui lòng sử dụng Chrome, Firefox, Edge hoặc Safari mới nhất.';
+            }
+            
+            // Kiểm tra nếu đang chạy từ file://
+            if (window.location.protocol === 'file:') {
+                statusEl.innerHTML = 'CẢNH BÁO: Bạn đang chạy từ file hệ thống (file://).<br>Để hoạt động chính xác, hãy chạy qua HTTP server (ví dụ: Live Server, XAMPP).';
+            }
+        });
+        
+        // Tạo hiệu ứng loading
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

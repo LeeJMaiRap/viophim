@@ -12,48 +12,73 @@
         <!-- Cột phải: Thông tin chi tiết -->
         <div class="movie-info-details">
             <!-- Lấy tên phim từ database -->
-            <h1 class="movie-title"><%= movie.title %></h1>
-            
+            <h1 class="movie-title">
+                <%= movie.title %>
+            </h1>
+
             <h2>Nội dung phim</h2>
 
             <!-- Các thông tin meta khác trong database -->
             <!-- Mô tả phim -->
-            <p class="synopsis"><%= movie.description %></p> 
+            <p class="synopsis">
+                <%= movie.description %>
+            </p>
             <ul class="meta-list">
-                <% if (movie.director) { %>
-                    <li><strong>Đạo diễn:</strong> <%= movie.director %></li>
-                <% } %>
-                <% if (movie.genres && movie.genres.length > 0) { %>
-                    <li><strong>Thể loại:</strong> <%= movie.genres.join(', ') %></li>
-                <% } %>
+                <% if (movie.director) 
+                    { %>
+                        <li><strong>Đạo diễn:</strong> <%= movie.director %></li>
+                    <% } 
+                %>
+                <% if (movie.genres && movie.genres.length> 0)
+                    { %>
+                        <li><strong>Thể loại:</strong> <%= movie.genres.join(', ') %></li>
+                    <% } 
+                %>
             </ul>
         </div>
     </div>
 
     <!-- ===== Section: Khung Xem Phim ===== -->
-    <section id="watch" class="watch-section">
-        <h2 class="section-title">Xem Phim: <%= movie.title %></h2>
-
-        <div class="server-list">
-            <span>Server:</span>
-            <button class="server-btn active">VietSub</button>
+    <div class="player-container">
+        <div id="myPlayer">
+            <center>
+                <img src="https://cdn.dribbble.com/users/2973561/screenshots/5757826/loading__.gif" 
+                     style="width: 150px; margin-top: 150px;">
+                <div style="margin-top: 20px; font-size: 1.2rem;">
+                    Đang khởi tạo trình phát...
+                </div>
+            </center>
         </div>
-
-        <div class="video-player-wrapper">
-            <!-- Link video này sau này cũng nên lấy từ database -->
-            <iframe 
-                src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
-                title="YouTube video player" 
-                frameborder="0" 
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- Danh sách tập phim. Sau này có thể dùng vòng lặp nếu phim có nhiều tập -->
-        <div class="episode-list">
-            <span>Chọn tập:</span>
-            <a href="#" class="episode-btn active">1</a>
-        </div>
-    </section>
+    </div>
+    
+    <div class="controls">
+        <button class="btn" id="playBtn">
+            <i class="fas fa-play"></i> Phát
+        </button>
+        <button class="btn" id="pauseBtn">
+            <i class="fas fa-pause"></i> Tạm dừng
+        </button>
+        <button class="btn" id="muteBtn">
+            <i class="fas fa-volume-up"></i> Tắt tiếng
+        </button>
+        <button class="btn btn-secondary" id="fullscreenBtn">
+            <i class="fas fa-expand"></i> Toàn màn hình
+        </button>
+    </div>
+    
+    <div class="status" id="playerStatus">
+        <i class="fas fa-info-circle"></i> Trình phát đang khởi tạo...
+    </div>
+    
+    <div class="config-panel">
+        <h2 class="config-title"><i class="fas fa-cog"></i> Cấu hình trình phát</h2>
+        <input type="text" 
+               class="url-input" 
+               id="hlsUrl" 
+               placeholder="Nhập URL file .m3u8 hoặc master.m3u8"
+               value="E:\Downloads\ReStart1_ts">
+        <button class="btn" id="loadVideoBtn" style="width: 100%;">
+            <i class="fas fa-cloud-download-alt"></i> Tải video
+        </button>
+    </div>
 </div>

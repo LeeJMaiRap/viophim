@@ -1,0 +1,6 @@
+node_modules/
+.vscode/
+models/
+src/resource/css
+src/public/css
+command.txt
